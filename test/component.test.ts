@@ -59,7 +59,7 @@ describe('GradNavbar', () => {
 
     it('emits gradpathchanged when active-path changes', () => {
         const { el } = mount();
-        const listener = vi.fn();
+        const listener = vi.fn<(event: Event) => void>();
         el.addEventListener('gradpathchanged', listener);
 
         el.setAttribute('active-path', '/technik/modding');
@@ -72,7 +72,7 @@ describe('GradNavbar', () => {
 
     it('uses displayName over text for the event', () => {
         const { el } = mount();
-        const listener = vi.fn();
+        const listener = vi.fn<(event: Event) => void>();
         el.addEventListener('gradpathchanged', listener);
 
         el.setAttribute('active-path', '/en');
@@ -94,7 +94,7 @@ describe('GradNavbar', () => {
 
     it('emits gradpathchanged once per click', () => {
         const { el, root } = mount({ 'active-path': '/home' });
-        const listener = vi.fn();
+        const listener = vi.fn<(event: Event) => void>();
         el.addEventListener('gradpathchanged', listener);
 
         link(root, '/kontakt').click();
