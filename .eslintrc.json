@@ -9,6 +9,6 @@
         "@typescript-eslint/strict-boolean-expressions": "off"
     },
     "parserOptions": {
-        "project": "./tsconfig.json"
+        "project": ["./tsconfig.json", "./test/tsconfig.json"]
     }
 }

@@ -6,7 +6,8 @@
         "declaration": true,
         "outDir": "lib",
         "lib" :["dom", "es2015"],
-        "types": ["resize-observer-browser", "css-font-loading-module"],
+        "types": [],
         "strictNullChecks": true
-    }
-  }
+    },
+    "include": ["src"]
+}

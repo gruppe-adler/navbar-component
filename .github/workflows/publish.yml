@@ -1,0 +1,57 @@
+name: Publish
+
+on:
+  push:
+    # release tags are plain x.y.z, without a "v" prefix (see .npmrc)
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # must match the environment name of the trusted publisher on npmjs.com
+    environment: npm
+    permissions:
+      contents: read
+      # npm trusted publishing (OIDC) and provenance
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Check tag matches package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      # also builds, through the prepare script
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      # stages the version on npm: a maintainer approves it on npmjs.com (or with `npm stage approve`) with 2FA
+      # before it is released; prepublishOnly runs lint and tests first
+      - run: npm stage publish
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      # create the GitHub release
+      contents: write
+    steps:
+      # notes are generated from the PRs merged since the last release, grouped by .github/release.yml;
+      # the npm version is only available once its staged publish has been approved
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

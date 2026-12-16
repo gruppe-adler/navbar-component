@@ -30,13 +30,13 @@ module.exports = (env, options) => {
                 {
                     test: /\.(scss|css)$/,
                     exclude: /node_modules/,
+                    type: 'asset/source',
                     use: [
-                        'sass-to-string',
                         {
                             loader: 'sass-loader',
                             options: {
                                 sassOptions: {
-                                    outputStyle: 'compressed'
+                                    style: 'compressed'
                                 }
                             }
                         }
