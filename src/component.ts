@@ -90,7 +90,8 @@ export default class GradNavbar extends HTMLElement {
                 this.subLinksHidden = newValue !== null;
                 break;
             case 'active-path':
-                this.changePath(newValue ?? '');
+                // changePath sets the attribute itself, which must not trigger a second change
+                if ((newValue ?? '') !== this.activePath) this.changePath(newValue ?? '');
                 break;
             case 'nav-style':
                 {

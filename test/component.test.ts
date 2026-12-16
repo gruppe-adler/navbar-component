@@ -92,6 +92,16 @@ describe('GradNavbar', () => {
         expect(link(root, '/technik').classList.contains('grad-nav--active')).toBe(true);
     });
 
+    it('emits gradpathchanged once per click', () => {
+        const { el, root } = mount({ 'active-path': '/home' });
+        const listener = vi.fn();
+        el.addEventListener('gradpathchanged', listener);
+
+        link(root, '/kontakt').click();
+
+        expect(listener).toHaveBeenCalledOnce();
+    });
+
     it('lets listeners cancel the navigation of a clicked link', () => {
         const { el, root } = mount({ 'active-path': '/home' });
         el.addEventListener('gradpathchanged', e => { e.preventDefault(); });
