@@ -11,9 +11,9 @@
                 background-color: red;
             }
         </style>
+        <!-- classic script: the UMD bundle exposes its exports as globals -->
+        <script defer src="/index.js"></script>
         <script type="module">
-            import '/index.js';
-
             customElements.define('grad-navbar', GradNavbar);
         </script>
     </head>

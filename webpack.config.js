@@ -1,23 +1,13 @@
 const path = require('path');
 const ESLintPlugin = require('eslint-webpack-plugin');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
 
-module.exports = (env, options) => {
-    let modePlugins = [];
-
-    if (options.mode === 'development') {
-        modePlugins = [
-            new HtmlWebpackPlugin({ template: './public/index.html', filename: 'index.html' })
-        ];
-    }
-
+module.exports = () => {
     return {
         entry: './src/index.ts',
         mode: 'production',
         target: 'web',
         plugins: [
-            new ESLintPlugin({ extensions: ['ts', 'js', 'tsx', 'jsx'] }),
-            ...modePlugins
+            new ESLintPlugin({ extensions: ['ts', 'js', 'tsx', 'jsx'] })
         ],
         module: {
             rules: [
@@ -50,7 +40,7 @@ module.exports = (env, options) => {
         },
         devServer: {
             port: 3000,
-            static: path.join(__dirname, 'dist')
+            static: path.join(__dirname, 'public')
         },
         resolve: {
             extensions: ['.tsx', '.ts', '.js', '.scss']

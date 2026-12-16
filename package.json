@@ -29,7 +29,6 @@
     "eslint": "^10.17.0",
     "eslint-config-love": "^158.0.0",
     "eslint-webpack-plugin": "^6.0.0",
-    "html-webpack-plugin": "^5.5.3",
     "jsdom": "^31.3.0",
     "sass": "^1.69.0",
     "sass-loader": "^17.1.1",
