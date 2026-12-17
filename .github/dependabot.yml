@@ -17,6 +17,12 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # TypeScript 7 has no JavaScript API yet, which ts-loader and typescript-eslint need.
+      # Remove once typescript-eslint supports it: https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: github-actions
     directory: /
