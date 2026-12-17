@@ -34,11 +34,28 @@ Project is a simple Typescript, Webpack setup. It is developed on the Node.js LT
 - `npm run build`: Build for production
 
 ### Releasing
-When a version tag (`x.y.z`, without a `v`) is pushed, the [publish workflow](.github/workflows/publish.yml) stages the version on npm and creates a GitHub release with generated release notes, grouped by PR label (see [release.yml](.github/release.yml)).
+Releases are tagged `x.y.z`, without a `v`. Pushing such a tag runs the [publish workflow](.github/workflows/publish.yml): it checks that the tag matches the `package.json` version, lints, tests and packs the package, stages it on npm and creates a GitHub release with generated release notes, grouped by PR label (see [release.yml](.github/release.yml)).
 
-```sh
-npm version patch # or minor / major, creates the commit and the x.y.z tag
-git push --follow-tags
-```
+`master` only accepts changes through pull requests, so the version bump goes through a PR and the tag is pushed after it is merged:
 
-The staged version goes live on npm once a maintainer approves it with 2FA, under "Staged Packages" on npmjs.com or with `npm stage approve <stage-id>` (`npm stage list` shows the ids).
+1. Bump the version on a branch and open a PR:
+   ```sh
+   git switch master && git pull
+   git switch -c release/x.y.z
+   npm version patch --no-git-tag-version # or minor / major
+   git commit -am "x.y.z" && git push -u origin release/x.y.z
+   gh pr create --fill
+   ```
+2. Once the PR is merged, tag the merged commit:
+   ```sh
+   git switch master && git pull
+   git tag x.y.z && git push origin x.y.z
+   ```
+3. Approve the staged version with 2FA, under "Staged Packages" on npmjs.com, or with:
+   ```sh
+   npm stage list @gruppe-adler/navbar-component
+   npm stage approve <stage-id>
+   ```
+   The version is only available on npm after this approval.
+
+Approving needs publish access to the package and 2FA on your npm account.
