@@ -2,8 +2,13 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    assignees:
+      - TheWillard
     schedule:
       interval: weekly
+      day: wednesday
+      time: "06:00"
+      timezone: Europe/Berlin
     cooldown:
       default-days: 3
     groups:
@@ -15,8 +20,15 @@ updates:
 
   - package-ecosystem: github-actions
     directory: /
+    assignees:
+      - TheWillard
     schedule:
       interval: weekly
+      day: wednesday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
     groups:
       github-actions:
         patterns:
