@@ -5,6 +5,7 @@
         "sourceMap": true,
         "declaration": true,
         "outDir": "lib",
+        "rootDir": "src",
         "lib" :["dom", "es2015"],
         "types": [],
         "strictNullChecks": true
