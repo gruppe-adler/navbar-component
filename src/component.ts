@@ -19,7 +19,7 @@ export default class GradNavbar extends HTMLElement {
         if (btn !== null) btn.addEventListener('click', () => { this.expanded = !this.expanded; });
 
         // add nav link click EHs to all elements which have a DATA_URL_ATTRIBUTE
-        this.shadowRoot?.querySelectorAll(`[${DATA_URL_ATTRIBUTE}]`).forEach(this.addNavLinkEH, this);
+        this.shadowRoot?.querySelectorAll(`[${DATA_URL_ATTRIBUTE}]`).forEach(el => { this.addNavLinkEH(el); });
 
         const navEl = this.shadowRoot?.querySelector('nav') ?? null;
         if (navEl !== null) {
@@ -27,8 +27,10 @@ export default class GradNavbar extends HTMLElement {
             const resizeObserver = new ResizeObserver(entries => {
                 if (entries.length === 0) return;
 
-                const entry = entries[0];
+                const [entry] = entries;
 
+                // borderBoxSize is missing in older browsers, even though the types say otherwise
+                // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- see above
                 if (entry.borderBoxSize === undefined || entry.borderBoxSize.length === 0) return;
 
                 this.small = entry.borderBoxSize[0].inlineSize < SMALL_BREAKPOINT;
@@ -40,15 +42,13 @@ export default class GradNavbar extends HTMLElement {
             const mutationObserver = new MutationObserver(entries => {
                 for (const { addedNodes } of entries) {
                     addedNodes.forEach(node => {
-                        if (node.nodeType !== Node.ELEMENT_NODE) return;
+                        if (!(node instanceof Element)) return;
 
-                        const el = node as Element;
-
-                        if (el.getAttribute(DATA_URL_ATTRIBUTE) !== null) {
-                            this.addNavLinkEH(el);
+                        if (node.getAttribute(DATA_URL_ATTRIBUTE) !== null) {
+                            this.addNavLinkEH(node);
                         }
 
-                        el.querySelectorAll(`[${DATA_URL_ATTRIBUTE}]`).forEach(this.addNavLinkEH, this);
+                        node.querySelectorAll(`[${DATA_URL_ATTRIBUTE}]`).forEach(el => { this.addNavLinkEH(el); });
                     });
                 }
             });
@@ -90,7 +90,8 @@ export default class GradNavbar extends HTMLElement {
                 this.subLinksHidden = newValue !== null;
                 break;
             case 'active-path':
-                this.changePath(newValue ?? '');
+                // changePath sets the attribute itself, which must not trigger a second change
+                if ((newValue ?? '') !== this.activePath) this.changePath(newValue ?? '');
                 break;
             case 'nav-style':
                 {
@@ -198,7 +199,7 @@ export default class GradNavbar extends HTMLElement {
         const maxRight = subLinkBar.getBoundingClientRect().right - paddingRight;
 
         for (const elem of subLinkContainers) {
-            const right = elem.getBoundingClientRect().right;
+            const { right } = elem.getBoundingClientRect();
 
             if (right > maxRight) {
                 // apply negative left offset to prevent clipping
@@ -218,17 +219,13 @@ export default class GradNavbar extends HTMLElement {
         // add sub-links to bar for display mode small
         const subLinksEl = this.shadowRoot.querySelector('.grad-nav__sub-link-bar > .grad-nav__sub-links');
 
-        if (link.subLinks !== undefined) {
-            const html = link.subLinks.map(sub => renderSubLink(link, sub)).join('\n');
-
-            if (subLinksEl) subLinksEl.innerHTML = html;
-        } else {
-            if (subLinksEl) subLinksEl.innerHTML = '';
+        if (subLinksEl) {
+            subLinksEl.innerHTML = (link.subLinks ?? []).map(sub => renderSubLink(link, sub)).join('\n');
         }
 
         // update texts
         const spanEl = this.shadowRoot.querySelector('.grad-nav__sub-link-bar > span');
-        if (spanEl) spanEl.innerHTML = subLink !== null ? subLink.text : link.text;
+        if (spanEl) spanEl.innerHTML = (subLink ?? link).text;
         const h1El = this.shadowRoot.querySelector('.grad-nav > h1');
         if (h1El) h1El.innerHTML = link.text;
 
@@ -255,19 +252,19 @@ export default class GradNavbar extends HTMLElement {
      * @param element Element to event handler to
      */
     private addNavLinkEH (element: Element): void {
-        element.addEventListener('click', this.onNavLinkClick.bind(this));
+        element.addEventListener('click', event => { this.onNavLinkClick(event); });
     }
 
     /**
      * Event handler for clicking on link
      * @param event Event
      */
-    private onNavLinkClick (event: MouseEvent): void {
-        const elements = event.composedPath() as HTMLElement[];
-
+    private onNavLinkClick (event: Event): void {
         let url: string | null = null;
 
-        for (const el of elements) {
+        for (const el of event.composedPath()) {
+            if (!(el instanceof Element)) continue;
+
             const elURL = el.getAttribute(DATA_URL_ATTRIBUTE);
 
             if (elURL === null) continue;

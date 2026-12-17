@@ -1,0 +1,103 @@
+name: Publish
+
+on:
+  push:
+    # release tags are plain x.y.z, without a "v" prefix (see .npmrc)
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  # installs, checks and packs without any publishing credentials: dependency install scripts run here,
+  # so this job must never get id-token: write or the npm environment
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check tag matches package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      # also builds, through the prepare script
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - run: npm test
+
+      # prepublishOnly does not run when a tarball is published, so lint and tests above are the release gate
+      - name: Pack
+        run: npm pack --pack-destination dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  # runs no project or dependency code: it only stages the tarball built above
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # must match the environment name of the trusted publisher on npmjs.com
+    environment: npm
+    permissions:
+      # npm trusted publishing (OIDC) and provenance
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # only needed for the Node version
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: dist
+
+      # stages the version on npm: a maintainer approves it on npmjs.com (or with `npm stage approve`) with 2FA
+      # before it is released
+      - name: Stage publish
+        run: |
+          set -- dist/*.tgz
+          if [ "$#" -ne 1 ]; then
+            echo "::error::Expected exactly one package tarball, found $#"
+            exit 1
+          fi
+          npm stage publish --ignore-scripts "./$1"
+
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      # create the GitHub release
+      contents: write
+    steps:
+      # notes are generated from the PRs merged since the last release, grouped by .github/release.yml;
+      # the npm version is only available once its staged publish has been approved
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

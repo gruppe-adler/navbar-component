@@ -9,9 +9,12 @@
   ],
   "scripts": {
     "prepare": "npm run build",
-    "prepublish": "npm run lint",
+    "prepublishOnly": "npm run lint && npm test",
     "build": "webpack --mode production",
-    "lint": "eslint --ext .js,.ts ./src",
+    "lint": "eslint src test",
+    "typecheck": "tsc --noEmit -p test",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "serve": "webpack serve --mode development"
   },
   "repository": {
@@ -22,20 +25,29 @@
   "author": "Gruppe Adler",
   "license": "ISC",
   "devDependencies": {
-    "@types/css-font-loading-module": "^0.0.9",
-    "@types/resize-observer-browser": "^0.1.8",
-    "eslint": "^8.51.0",
-    "eslint-config-standard-with-typescript": "^39.1.1",
-    "eslint-webpack-plugin": "^4.0.1",
-    "html-webpack-plugin": "^5.5.3",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-love": "^158.0.0",
+    "eslint-webpack-plugin": "^6.0.0",
+    "jsdom": "^31.3.0",
     "sass": "^1.69.0",
-    "sass-loader": "^13.3.2",
-    "sass-to-string": "^1.6.3",
+    "sass-loader": "^17.1.1",
     "svg-url-loader": "^8.0.0",
     "ts-loader": "^9.5.0",
     "typescript": "^5.2.2",
+    "vitest": "^5.1.2",
     "webpack": "^5.88.2",
-    "webpack-cli": "^5.1.4",
-    "webpack-dev-server": "^4.15.1"
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.4.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24",
+      "onFail": "error"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
