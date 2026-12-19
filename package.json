@@ -1,6 +1,6 @@
 {
   "name": "@gruppe-adler/navbar-component",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "description": "Gruppe Adler navbar Web Component.",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
