@@ -36,20 +36,15 @@ Project is a simple Typescript, Webpack setup. It is developed on the Node.js LT
 ### Releasing
 Releases are tagged `x.y.z`, without a `v`. Pushing such a tag runs the [publish workflow](.github/workflows/publish.yml): it checks that the tag matches the `package.json` version, lints, tests and packs the package, stages it on npm and creates a GitHub release with generated release notes, grouped by PR label (see [release.yml](.github/release.yml)).
 
-`master` only accepts changes through pull requests, so the version bump goes through a PR and the tag is pushed after it is merged:
+`master` only accepts changes through pull requests, so the version bump goes through a PR and the tag is pushed after it is merged. [scripts/release.sh](scripts/release.sh) does both steps (it needs a clean working tree and the [GitHub CLI](https://cli.github.com/)):
 
-1. Bump the version on a branch and open a PR:
+1. Bump the version on a `release/x.y.z` branch and open a PR:
    ```sh
-   git switch master && git pull
-   git switch -c release/x.y.z
-   npm version patch --no-git-tag-version # or minor / major
-   git commit -am "x.y.z" && git push -u origin release/x.y.z
-   gh pr create --fill
+   scripts/release.sh prepare patch # or minor / major / x.y.z
    ```
-2. Once the PR is merged, tag the merged commit:
+2. Once the PR is merged, tag the merged commit on `master` and follow the publish workflow:
    ```sh
-   git switch master && git pull
-   git tag x.y.z && git push origin x.y.z
+   scripts/release.sh tag
    ```
 3. Approve the staged version with 2FA, under "Staged Packages" on npmjs.com, or with:
    ```sh
