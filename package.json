@@ -30,7 +30,7 @@
     "eslint-config-love": "^158.0.0",
     "eslint-webpack-plugin": "^6.0.0",
     "jsdom": "^31.3.0",
-    "sass": "^1.69.0",
+    "sass": "^2.2.0",
     "sass-loader": "^17.1.1",
     "svg-url-loader": "^8.0.0",
     "ts-loader": "^9.5.0",
