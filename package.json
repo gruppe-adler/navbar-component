@@ -36,9 +36,14 @@
     "ts-loader": "^9.5.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
-    "webpack": "^5.88.2",
+    "webpack": "^5.112.0",
     "webpack-cli": "^8.0.0",
     "webpack-dev-server": "^6.4.0"
+  },
+  "overrides": {
+    "vite": {
+      "sass": "$sass"
+    }
   },
   "devEngines": {
     "runtime": {
